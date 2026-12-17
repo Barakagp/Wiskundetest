@@ -1,113 +1,1042 @@
 <!DOCTYPE html>
 <html lang="nl">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#005959">
-    <title>Brugklas rekentoets</title>
-    <link rel="stylesheet" href="style.css">
-    <script src="supabase-config.js" defer></script>
-    <script src="script.js" defer></script>
-  </head>
-  <body>
-    <main>
-      <header class="site-header">
-        <p class="eyebrow">Wiskunde · brugklas</p>
-        <h1>De grote rekentoets</h1>
-        <p>Laat zien wat je kunt en verdien misschien een bonusspel!</p>
-      </header>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Middelbare Wiskundequiz</title>
+  <style>
+    :root {
+      --ink: #39352f;
+      --muted: #81786c;
+      --blue: #71866a;
+      --blue-dark: #586d52;
+      --blue-soft: #f0f3e9;
+      --green: #5f8b68;
+      --green-soft: #edf5ec;
+      --red: #c97866;
+      --red-soft: #fff1e9;
+      --line: #e9e1d5;
+      --card: #fffdf8;
+      --background: #f7f2e9;
+    }
 
-      <section class="panel intro" aria-labelledby="intro-title">
-        <h2 id="intro-title">Kies je toets</h2>
-        <p>Je krijgt 10 vragen en hebt 15 minuten. Elke vraag is 1 punt waard. Je mag kladpapier gebruiken.</p>
-        <p class="pass-info">Haal je minstens 6 van de 10 punten? Dan mag je daarna 5 minuten Sterrenvanger spelen.</p>
-        <div class="test-options">
-          <button class="button" data-test-type="havo_vwo" type="button">Start Havo/VWO-toets</button>
-          <button class="button" data-test-type="mavo_havo" type="button">Start Mavo/Havo-toets</button>
-          <div class="online-quiz-option">
-            <strong>Online quiz</strong>
-            <span>Wordt later toegevoegd.</span>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 100% 0%, rgba(226, 190, 143, 0.22), transparent 26rem),
+        radial-gradient(circle at 0% 60%, rgba(181, 197, 165, 0.16), transparent 28rem),
+        var(--background);
+    }
+
+    .shell {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 36px 0 52px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 30px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #4a5944;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border-radius: 15px;
+      color: white;
+      background: linear-gradient(145deg, #86987b, #657a5f);
+      box-shadow: 0 8px 20px rgba(91, 112, 82, 0.22);
+      font-size: 20px;
+    }
+
+    .timer {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 253, 248, 0.88);
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .timer[hidden],
+    .home-button[hidden],
+    .home-card[hidden],
+    .layout[hidden] { display: none; }
+
+    .timer strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+    .home-button {
+      padding: 9px 13px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--blue-dark);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .home-button:hover { background: var(--blue-soft); }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .level-picker {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 253, 248, 0.88);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .level-picker select {
+      max-width: 130px;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 260px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: var(--card);
+      box-shadow: 0 16px 42px rgba(87, 71, 48, 0.08);
+    }
+
+    .quiz-card { padding: 40px; min-height: 510px; }
+
+    .home-card {
+      display: flex;
+      min-height: 400px;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 48px 32px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .home-card h1 {
+      margin: 0 0 14px;
+      font-size: clamp(30px, 5vw, 44px);
+    }
+
+    .home-description {
+      max-width: 520px;
+      margin: 0 0 24px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .home-details {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .home-details span {
+      padding: 9px 13px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #f8f4ec;
+      color: #64745d;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+    }
+
+    h1 {
+      margin: 0 0 28px;
+      max-width: 700px;
+      font-size: clamp(24px, 4vw, 34px);
+      line-height: 1.25;
+      letter-spacing: -0.025em;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .answers {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .answer {
+      display: flex;
+      align-items: center;
+      min-height: 58px;
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: #fffefa;
+      color: var(--ink);
+      font: inherit;
+      font-size: 16px;
+      text-align: left;
+      cursor: pointer;
+      transition: 160ms ease;
+    }
+
+    .answer:hover:not(:disabled) {
+      border-color: #aab99f;
+      background: #f5f6ef;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 14px rgba(89, 107, 76, 0.08);
+    }
+
+    .answer-letter {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      margin-right: 12px;
+      place-items: center;
+      border-radius: 10px;
+      background: #f4efe6;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .answer.correct {
+      border-color: #a7c3a7;
+      background: var(--green-soft);
+    }
+
+    .answer.correct .answer-letter {
+      background: var(--green);
+      color: white;
+    }
+
+    .answer.wrong {
+      border-color: #e2b2a1;
+      background: var(--red-soft);
+    }
+
+    .answer.wrong .answer-letter {
+      background: var(--red);
+      color: white;
+    }
+
+    .feedback {
+      display: none;
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 15px;
+      background: #f8f4ec;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .feedback.show { display: block; }
+    .feedback strong { color: var(--ink); }
+
+    .quiz-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 26px;
+    }
+
+    .button {
+      border: 0;
+      border-radius: 13px;
+      padding: 13px 21px;
+      background: var(--blue);
+      color: white;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 160ms ease;
+      box-shadow: 0 5px 12px rgba(88, 109, 82, 0.16);
+    }
+
+    .button:hover:not(:disabled) {
+      background: var(--blue-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 7px 15px rgba(88, 109, 82, 0.22);
+    }
+    .button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .side-card { padding: 22px; }
+
+    .side-title {
+      margin: 0 0 18px;
+      font-size: 14px;
+      color: #4a5944;
+    }
+
+    .progress-track {
+      height: 8px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #eee8dd;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      border-radius: inherit;
+      background: var(--blue);
+      transition: width 240ms ease;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 9px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .dots {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    .dot {
+      display: grid;
+      aspect-ratio: 1;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fffefa;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .dot.active {
+      border-color: var(--blue);
+      background: var(--blue);
+      color: white;
+    }
+
+    .dot.correct { border-color: #a7c3a7; background: var(--green-soft); color: var(--green); }
+    .dot.wrong { border-color: #e2b2a1; background: var(--red-soft); color: var(--red); }
+
+    .result {
+      display: none;
+      text-align: center;
+      padding: 28px 10px 12px;
+    }
+
+    .result.show { display: block; }
+
+    .score-ring {
+      display: grid;
+      width: 150px;
+      height: 150px;
+      margin: 0 auto 20px;
+      place-items: center;
+      border-radius: 50%;
+      background: conic-gradient(var(--blue) var(--score-angle), #eee8dd 0);
+      position: relative;
+    }
+
+    .score-ring::after {
+      content: "";
+      position: absolute;
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      background: var(--card);
+    }
+
+    .score-ring span {
+      z-index: 1;
+      font-size: 34px;
+      font-weight: 850;
+      letter-spacing: -0.04em;
+    }
+
+    .grade-summary {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      width: min(100%, 310px);
+      margin: 0 auto 18px;
+      padding: 14px 18px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #f8f4ec;
+      text-align: left;
+    }
+
+    .grade-letter {
+      display: grid;
+      width: 52px;
+      height: 52px;
+      flex: 0 0 52px;
+      place-items: center;
+      border-radius: 16px;
+      color: white;
+      font-size: 23px;
+      font-weight: 850;
+    }
+
+    .grade-copy { display: grid; gap: 3px; }
+    .grade-label { color: var(--muted); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+    .grade-name { color: var(--ink); font-size: 18px; }
+    .grade-o .grade-letter { background: #bd725f; }
+    .grade-m .grade-letter { background: #b48a50; }
+    .grade-v .grade-letter { background: #71866a; }
+    .grade-rv .grade-letter { background: #5d8a78; }
+    .grade-g .grade-letter { background: #4e805e; }
+
+    .grade-note {
+      max-width: 440px;
+      margin: 0 auto 20px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .result h2 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .result p {
+      margin: 0 0 22px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 800px) {
+      .layout { grid-template-columns: 1fr; }
+      .side-card { order: -1; }
+      .dots { grid-template-columns: repeat(10, 1fr); }
+    }
+
+    @media (max-width: 560px) {
+      .shell { width: min(100% - 20px, 1120px); padding-top: 18px; }
+      .topbar { flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+      .brand { font-size: 14px; }
+      .brand-mark { width: 38px; height: 38px; }
+      .header-controls { width: 100%; flex-wrap: wrap; justify-content: space-between; gap: 6px; }
+      .level-picker { gap: 4px; padding: 8px; }
+      .level-picker select { max-width: 96px; }
+      .timer { gap: 5px; padding: 9px; }
+      .quiz-card { padding: 28px 18px; min-height: 470px; }
+      .home-card { min-height: 360px; padding: 36px 20px; }
+      .answers { grid-template-columns: 1fr; }
+      .dots { grid-template-columns: repeat(6, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">π</div>
+        <span>Middelbare Wiskundequiz</span>
+      </div>
+      <div class="header-controls">
+        <button class="home-button" id="homeButton" type="button" hidden>⌂ Startpagina</button>
+        <label class="level-picker" for="levelSelect">
+          <span>Niveau</span>
+          <select id="levelSelect">
+            <option value="vwo">VWO</option>
+            <option value="havo-vwo" selected>HAVO-VWO</option>
+            <option value="mavo-havo">MAVO-HAVO</option>
+            <option value="mavo-tl">MAVO-TL</option>
+          </select>
+        </label>
+        <div class="timer" id="timerContainer" aria-label="Resterende tijd" hidden>
+          <span aria-hidden="true">◷</span>
+          <strong id="timer">10:00</strong>
+        </div>
+      </div>
+    </header>
+
+    <section class="card home-card" id="homeView">
+      <p class="eyebrow">Welkom bij de wiskundequiz</p>
+      <h1>Even rustig rekenen ☕</h1>
+      <p class="home-description">Oefen met algebra en meetkunde op jouw niveau. Beantwoord de vragen, bekijk je uitleg en ontdek aan het einde je resultaat.</p>
+      <div class="home-details">
+        <span>Algebra &amp; meetkunde</span>
+        <span>10 minuten</span>
+        <span>Directe uitleg</span>
+      </div>
+      <button class="button" id="startButton" type="button">Naar de quiz</button>
+    </section>
+
+    <div class="layout" id="quizLayout" hidden>
+      <section class="card quiz-card" id="quizCard">
+        <div id="questionView">
+          <p class="eyebrow" id="topic">Algebra</p>
+          <h1 id="question">Vraag</h1>
+          <div class="answers" id="answers"></div>
+          <div class="feedback" id="feedback"></div>
+          <div class="quiz-actions">
+            <button class="button" id="nextButton" disabled>Volgende vraag</button>
           </div>
+        </div>
+
+        <div class="result" id="result">
+          <div class="score-ring" id="scoreRing"><span id="scoreText">0/12</span></div>
+          <div class="grade-summary grade-v" id="gradeSummary">
+            <span class="grade-letter" id="gradeLetter">V</span>
+            <span class="grade-copy">
+              <span class="grade-label">Eindbeoordeling</span>
+              <strong class="grade-name" id="gradeName">Voldoende</strong>
+            </span>
+          </div>
+          <h2 id="resultTitle">Goed gedaan!</h2>
+          <p id="resultText"></p>
+          <p class="grade-note">Indicatie: O &lt;55%, M 55–64%, V 65–74%, RV 75–84%, G ≥85%. De grenzen kunnen per school verschillen.</p>
+          <button class="button" id="retryButton">Opnieuw doen</button>
         </div>
       </section>
 
-      <section id="test-panel" class="panel hidden" aria-labelledby="test-title">
-        <div class="test-heading">
-          <div>
-            <p id="test-eyebrow" class="eyebrow">Brugklas · 10 vragen</p>
-            <h2 id="test-title">Rekentoets</h2>
-          </div>
-          <div class="stats" aria-label="Toetsstatus">
-            <p>Tijd over <strong id="test-timer" role="timer" aria-live="off">15:00</strong></p>
-            <p>Ingevuld <strong id="live-score" aria-live="polite">0 / 10</strong></p>
-          </div>
+      <aside class="card side-card">
+        <h2 class="side-title">Voortgang</h2>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
         </div>
-        <form id="quiz-form">
-          <div id="questions"></div>
-          <button id="submit-button" class="button" type="submit">Lever mijn toets in</button>
-        </form>
-      </section>
-
-      <section id="result-panel" class="panel hidden" aria-labelledby="result-title" aria-live="polite">
-        <p class="eyebrow">Toets afgerond</p>
-        <h2 id="result-title">Jouw resultaat</h2>
-        <p id="result-score" class="result-score"></p>
-        <p id="result-message"></p>
-        <p id="highscore" class="highscore"></p>
-        <form id="score-submit-form" class="score-submit-form hidden">
-          <label for="score-nickname">Bewaar je score op het gedeelde scorebord</label>
-          <div class="score-submit-controls">
-            <input id="score-nickname" name="nickname" type="text" minlength="2" maxlength="20" autocomplete="nickname" required>
-            <button id="score-submit-button" class="button" type="submit">Verstuur score</button>
-          </div>
-          <p>Gebruik een bijnaam, geen echte naam. Je bijnaam en score zijn zichtbaar voor bezoekers.</p>
-        </form>
-        <p id="score-submit-status" class="scoreboard-status" aria-live="polite"></p>
-        <button id="game-start-button" class="button hidden" type="button">Speel Sterrenvanger (5 min)</button>
-        <button id="retry-button" class="button button-secondary" type="button">Maak de toets opnieuw</button>
-      </section>
-
-      <section id="game-panel" class="panel hidden" aria-labelledby="game-title">
-        <p class="eyebrow">Bonusspel · 5 minuten</p>
-        <h2 id="game-title">Sterrenvanger</h2>
-        <p>Vang de gouden sterren en ontwijk de bommen! Beweeg met ← → of A en D. Op een touchscreen kun je je vinger over het speelveld bewegen.</p>
-        <div class="game-stats">
-          <p>Tijd over <strong id="game-timer" role="timer" aria-live="off">5:00</strong></p>
-          <p>Score <strong id="game-score" aria-live="polite">0</strong></p>
-          <p>Levens <strong id="game-lives">❤️❤️❤️</strong></p>
-          <p>Highscore <strong id="game-highscore">0</strong></p>
+        <div class="progress-label">
+          <span id="progressText">0 van 12</span>
+          <span id="percentageText">0%</span>
         </div>
-        <canvas id="game-canvas" width="760" height="360" tabindex="0" aria-label="Speel Sterrenvanger. Beweeg het mandje om sterren te vangen en bommen te ontwijken."></canvas>
-        <p id="game-feedback" class="feedback" aria-live="polite">Druk op start en vang zoveel mogelijk sterren!</p>
-        <button id="game-start-round-button" class="button" type="button">Start het spel</button>
-        <button id="game-again-button" class="button button-secondary hidden" type="button">Opnieuw spelen</button>
-      </section>
+        <div class="dots" id="dots"></div>
+      </aside>
+    </div>
+  </main>
 
-      <section id="scoreboard-panel" class="panel scoreboard-panel" aria-labelledby="scoreboard-title">
-        <div class="scoreboard-heading">
-          <div>
-            <p class="eyebrow">Gedeeld scorebord</p>
-            <h2 id="scoreboard-title">Top 10 toetsscores</h2>
-          </div>
-          <button id="refresh-scoreboard" class="button button-secondary" type="button">Ververs</button>
-        </div>
-        <p>Alleen bijnamen en scores worden opgeslagen. Gebruik geen echte namen of privégegevens.</p>
-        <p id="scoreboard-status" class="scoreboard-status" aria-live="polite">Scorebord laden...</p>
-        <div class="scoreboard-columns">
-          <div>
-            <h3>Havo/VWO</h3>
-            <ol id="scoreboard-havo-vwo" class="scoreboard-list"></ol>
-          </div>
-          <div>
-            <h3>Mavo/Havo</h3>
-            <ol id="scoreboard-mavo-havo" class="scoreboard-list"></ol>
-          </div>
-        </div>
-      </section>
+  <script>
+    const questionBanks = {
+      "havo-vwo": [
+      {
+        topic: "Algebra",
+        question: "Los op: 3(x - 2) + 5 = 20",
+        answers: ["x = 3", "x = 5", "x = 7", "x = 9"],
+        correct: 2,
+        explanation: "3(x - 2) = 15, dus x - 2 = 5 en x = 7."
+      },
+      {
+        topic: "Meetkunde",
+        question: "Een driehoek heeft zijden van 6 cm en 8 cm die loodrecht op elkaar staan. Hoe lang is de schuine zijde?",
+        answers: ["10 cm", "12 cm", "14 cm", "√28 cm"],
+        correct: 0,
+        explanation: "Met Pythagoras: c² = 6² + 8² = 100, dus c = 10 cm."
+      },
+      {
+        topic: "Meetkunde",
+        question: "Een cirkel heeft een straal van 6 cm. Wat is de oppervlakte in cm²?",
+        answers: ["12π", "24π", "36π", "72π"],
+        correct: 2,
+        explanation: "Oppervlakte cirkel = πr² = π × 6² = 36π cm²."
+      },
+      {
+        topic: "Algebra",
+        question: "Ontbind in factoren: x² + 7x + 12",
+        answers: ["(x + 3)(x + 4)", "(x + 2)(x + 6)", "(x - 3)(x - 4)", "(x + 1)(x + 12)"],
+        correct: 0,
+        explanation: "De factoren 3 en 4 hebben som 7 en product 12: (x + 3)(x + 4)."
+      },
+      {
+        topic: "Meetkunde",
+        question: "In een driehoek zijn twee hoeken 52° en 63°. Hoe groot is de derde hoek?",
+        answers: ["65°", "75°", "115°", "125°"],
+        correct: 0,
+        explanation: "180° - 52° - 63° = 65°."
+      },
+      {
+        topic: "Algebra",
+        question: "Los op: 5x - 3 = 2x + 12",
+        answers: ["x = 3", "x = 5", "x = 7", "x = 15"],
+        correct: 1,
+        explanation: "3x = 15, dus x = 5."
+      },
+      {
+        topic: "Meetkunde",
+        question: "Een balk heeft afmetingen 4 cm × 3 cm × 2 cm. Wat is de inhoud?",
+        answers: ["9 cm³", "24 cm³", "26 cm³", "48 cm³"],
+        correct: 1,
+        explanation: "Inhoud balk = lengte × breedte × hoogte = 4 × 3 × 2 = 24 cm³."
+      },
+      {
+        topic: "Algebra",
+        question: "Los op: x² = 81",
+        answers: ["Alleen x = 9", "Alleen x = -9", "x = 9 of x = -9", "x = 40,5"],
+        correct: 2,
+        explanation: "Zowel 9 als -9 geeft kwadraat 81."
+      },
+      {
+        topic: "Meetkunde",
+        question: "De oppervlakte van een driehoek is 30 cm². De basis is 10 cm. Wat is de hoogte?",
+        answers: ["3 cm", "6 cm", "10 cm", "15 cm"],
+        correct: 1,
+        explanation: "A = 1/2 × basis × hoogte, dus 30 = 5 × hoogte en hoogte = 6 cm."
+      },
+      {
+        topic: "Algebra",
+        question: "Herleid: (2x + 3)(x - 4)",
+        answers: ["2x² - 5x - 12", "2x² - 11x - 12", "2x² + 5x - 12", "2x² - 8x - 12"],
+        correct: 0,
+        explanation: "(2x + 3)(x - 4) = 2x² - 8x + 3x - 12 = 2x² - 5x - 12."
+      },
+      {
+        topic: "Meetkunde",
+        question: "Twee gelijkbenige driehoeken hebben dezelfde hoeken. Wat is dit voor overeenkomst?",
+        answers: ["Ze zijn congruent", "Ze zijn gelijkvormig", "Ze hebben gelijke oppervlaktes", "Ze zijn loodrecht"],
+        correct: 1,
+        explanation: "Als alle overeenkomstige hoeken gelijk zijn, zijn driehoeken gelijkvormig."
+      },
+      {
+        topic: "Algebra",
+        question: "Los het stelsel op: y = 2x en x + y = 9",
+        answers: ["x = 2, y = 4", "x = 3, y = 6", "x = 4, y = 8", "x = 6, y = 3"],
+        correct: 1,
+        explanation: "x + 2x = 9, dus 3x = 9 en x = 3; dan is y = 6."
+      }
+      ],
+      "vwo": [
+        {
+          topic: "Algebra",
+          question: "Los op: 2x² - 5x - 3 = 0",
+          answers: ["x = 3 of x = -0,5", "x = -3 of x = 0,5", "x = 3 of x = 0,5", "x = -3 of x = -0,5"],
+          correct: 0,
+          explanation: "Ontbind: (2x + 1)(x - 3) = 0. Dus x = -0,5 of x = 3."
+        },
+        {
+          topic: "Meetkunde",
+          question: "Een rechthoekige driehoek heeft rechthoekszijden van 9 cm en 12 cm. Hoe lang is de schuine zijde?",
+          answers: ["13 cm", "15 cm", "18 cm", "21 cm"],
+          correct: 1,
+          explanation: "Met Pythagoras: c² = 9² + 12² = 225, dus c = 15 cm."
+        },
+        {
+          topic: "Algebra",
+          question: "Los op: 3 / (x - 1) = 2",
+          answers: ["x = 0,5", "x = 2,5", "x = 3", "x = 4"],
+          correct: 1,
+          explanation: "3 = 2(x - 1), dus 2x = 5 en x = 2,5."
+        },
+        {
+          topic: "Meetkunde",
+          question: "Een cirkel heeft een straal van 4 cm. Wat is de omtrek?",
+          answers: ["4π cm", "8π cm", "16π cm", "32π cm"],
+          correct: 1,
+          explanation: "Omtrek = 2πr = 2π × 4 = 8π cm."
+        },
+        {
+          topic: "Algebra",
+          question: "Ontbind in factoren: x² - 9x + 20",
+          answers: ["(x - 2)(x - 10)", "(x + 4)(x + 5)", "(x - 4)(x - 5)", "(x - 2)(x - 7)"],
+          correct: 2,
+          explanation: "De getallen -4 en -5 hebben samen -9 en product 20."
+        },
+        {
+          topic: "Meetkunde",
+          question: "Twee gelijkvormige figuren hebben lengteschaal 3 : 2. Wat is de verhouding van hun oppervlaktes?",
+          answers: ["3 : 2", "6 : 4", "9 : 4", "27 : 8"],
+          correct: 2,
+          explanation: "De verhouding van oppervlaktes is het kwadraat van de lengteschaal: 3² : 2² = 9 : 4."
+        },
+        {
+          topic: "Algebra",
+          question: "Een lijn gaat door (1, 3) en (5, 11). Wat is de richtingscoëfficiënt?",
+          answers: ["1", "2", "3", "4"],
+          correct: 1,
+          explanation: "De richtingscoëfficiënt is (11 - 3) / (5 - 1) = 8 / 4 = 2."
+        },
+        {
+          topic: "Meetkunde",
+          question: "Een cilinder heeft straal 3 cm en hoogte 5 cm. Wat is de inhoud?",
+          answers: ["15π cm³", "30π cm³", "45π cm³", "90π cm³"],
+          correct: 2,
+          explanation: "Inhoud cilinder = πr²h = π × 3² × 5 = 45π cm³."
+        }
+      ],
+      "mavo-havo": [
+        {
+          topic: "Algebra",
+          question: "Los op: 2x + 7 = 19",
+          answers: ["x = 5", "x = 6", "x = 12", "x = 13"],
+          correct: 1,
+          explanation: "2x = 12, dus x = 6."
+        },
+        {
+          topic: "Meetkunde",
+          question: "Een rechthoek is 8 cm lang en 5 cm breed. Wat is de oppervlakte?",
+          answers: ["13 cm²", "26 cm²", "40 cm²", "80 cm²"],
+          correct: 2,
+          explanation: "Oppervlakte = lengte × breedte = 8 × 5 = 40 cm²."
+        },
+        {
+          topic: "Algebra",
+          question: "Herleid: 3a + 5 - a + 2",
+          answers: ["2a + 7", "4a + 7", "2a + 3", "3a + 7"],
+          correct: 0,
+          explanation: "3a - a = 2a en 5 + 2 = 7."
+        },
+        {
+          topic: "Meetkunde",
+          question: "Een driehoek heeft basis 12 cm en hoogte 5 cm. Wat is de oppervlakte?",
+          answers: ["17 cm²", "30 cm²", "60 cm²", "120 cm²"],
+          correct: 1,
+          explanation: "Oppervlakte = 1/2 × basis × hoogte = 1/2 × 12 × 5 = 30 cm²."
+        },
+        {
+          topic: "Algebra",
+          question: "Los op: 4(x + 1) = 20",
+          answers: ["x = 4", "x = 5", "x = 6", "x = 16"],
+          correct: 0,
+          explanation: "Deel door 4: x + 1 = 5, dus x = 4."
+        },
+        {
+          topic: "Meetkunde",
+          question: "Een rechthoekige driehoek heeft rechthoekszijden 5 cm en 12 cm. Hoe lang is de schuine zijde?",
+          answers: ["13 cm", "15 cm", "17 cm", "√119 cm"],
+          correct: 0,
+          explanation: "Met Pythagoras: c² = 5² + 12² = 169, dus c = 13 cm."
+        },
+        {
+          topic: "Algebra",
+          question: "Als y = 3x - 2, wat is y bij x = 5?",
+          answers: ["11", "13", "15", "17"],
+          correct: 1,
+          explanation: "Vul x = 5 in: y = 3 × 5 - 2 = 13."
+        },
+        {
+          topic: "Meetkunde",
+          question: "Een cirkel heeft een diameter van 10 cm. Hoe groot is de straal?",
+          answers: ["2,5 cm", "5 cm", "10 cm", "20 cm"],
+          correct: 1,
+          explanation: "De straal is de helft van de diameter: 10 / 2 = 5 cm."
+        }
+      ],
+      "mavo-tl": [
+        {
+          topic: "Algebra",
+          question: "Los op: x + 8 = 15",
+          answers: ["x = 7", "x = 8", "x = 15", "x = 23"],
+          correct: 0,
+          explanation: "Trek 8 van beide kanten af: x = 15 - 8 = 7."
+        },
+        {
+          topic: "Meetkunde",
+          question: "Een vierkant heeft zijden van 6 cm. Wat is de omtrek?",
+          answers: ["12 cm", "24 cm", "36 cm", "42 cm"],
+          correct: 1,
+          explanation: "Omtrek vierkant = 4 × zijde = 4 × 6 = 24 cm."
+        },
+        {
+          topic: "Algebra",
+          question: "Bereken 4a als a = 3",
+          answers: ["7", "12", "16", "43"],
+          correct: 1,
+          explanation: "Vul a = 3 in: 4a = 4 × 3 = 12."
+        },
+        {
+          topic: "Meetkunde",
+          question: "Een rechthoek is 7 cm lang en 3 cm breed. Wat is de omtrek?",
+          answers: ["10 cm", "20 cm", "21 cm", "42 cm"],
+          correct: 1,
+          explanation: "Omtrek = 2 × (lengte + breedte) = 2 × (7 + 3) = 20 cm."
+        },
+        {
+          topic: "Algebra",
+          question: "Herleid: 2x + 3x",
+          answers: ["5", "5x", "6x", "5x²"],
+          correct: 1,
+          explanation: "Tel de gelijksoortige termen op: 2x + 3x = 5x."
+        },
+        {
+          topic: "Meetkunde",
+          question: "Een driehoek heeft hoeken van 60° en 70°. Hoe groot is de derde hoek?",
+          answers: ["40°", "50°", "60°", "70°"],
+          correct: 1,
+          explanation: "De hoeken zijn samen 180°: 180° - 60° - 70° = 50°."
+        },
+        {
+          topic: "Algebra",
+          question: "Los op: 5x = 35",
+          answers: ["x = 5", "x = 7", "x = 30", "x = 40"],
+          correct: 1,
+          explanation: "Deel beide kanten door 5: x = 35 / 5 = 7."
+        },
+        {
+          topic: "Meetkunde",
+          question: "Wat is de oppervlakte van een driehoek met basis 8 cm en hoogte 4 cm?",
+          answers: ["12 cm²", "16 cm²", "24 cm²", "32 cm²"],
+          correct: 1,
+          explanation: "Oppervlakte = 1/2 × 8 × 4 = 16 cm²."
+        }
+      ]
+    };
 
-      <footer>
-        <p>© 2026 Julius en Skyler.</p>
-      </footer>
-    </main>
-  </body>
+    const levelSelect = document.getElementById("levelSelect");
+    const homeView = document.getElementById("homeView");
+    const quizLayout = document.getElementById("quizLayout");
+    const homeButton = document.getElementById("homeButton");
+    const timerContainer = document.getElementById("timerContainer");
+    let questions = questionBanks[levelSelect.value];
+    let currentIndex = 0;
+    let score = 0;
+    let answered = false;
+    let remainingSeconds = 600;
+    let timerId;
+    let answersPerQuestion = new Array(questions.length).fill(null);
+
+    const topicElement = document.getElementById("topic");
+    const questionElement = document.getElementById("question");
+    const answersElement = document.getElementById("answers");
+    const feedbackElement = document.getElementById("feedback");
+    const nextButton = document.getElementById("nextButton");
+    const dotsElement = document.getElementById("dots");
+    const progressFill = document.getElementById("progressFill");
+    const progressText = document.getElementById("progressText");
+    const percentageText = document.getElementById("percentageText");
+
+    function createDots() {
+      dotsElement.innerHTML = "";
+      questions.forEach((_, index) => {
+        const dot = document.createElement("div");
+        dot.className = "dot";
+        dot.textContent = index + 1;
+        dotsElement.appendChild(dot);
+      });
+    }
+
+    function updateDots() {
+      [...dotsElement.children].forEach((dot, index) => {
+        dot.className = "dot";
+        if (index === currentIndex) dot.classList.add("active");
+        if (answersPerQuestion[index] === true) dot.classList.add("correct");
+        if (answersPerQuestion[index] === false) dot.classList.add("wrong");
+      });
+    }
+
+    function updateProgress() {
+      const completed = answersPerQuestion.filter(value => value !== null).length;
+      const percentage = Math.round((completed / questions.length) * 100);
+      progressFill.style.width = percentage + "%";
+      progressText.textContent = completed + " van " + questions.length;
+      percentageText.textContent = percentage + "%";
+    }
+
+    function renderQuestion() {
+      answered = false;
+      const item = questions[currentIndex];
+      topicElement.textContent = item.topic;
+      questionElement.textContent = item.question;
+      feedbackElement.className = "feedback";
+      feedbackElement.innerHTML = "";
+      nextButton.disabled = true;
+      nextButton.textContent = currentIndex === questions.length - 1 ? "Bekijk uitslag" : "Volgende vraag";
+      answersElement.innerHTML = "";
+
+      item.answers.forEach((answer, index) => {
+        const button = document.createElement("button");
+        button.className = "answer";
+        button.innerHTML = '<span class="answer-letter">' + String.fromCharCode(65 + index) + '</span><span>' + answer + '</span>';
+        button.addEventListener("click", () => selectAnswer(index));
+        answersElement.appendChild(button);
+      });
+
+      updateDots();
+    }
+
+    function selectAnswer(selectedIndex) {
+      if (answered) return;
+      answered = true;
+      const item = questions[currentIndex];
+      const isCorrect = selectedIndex === item.correct;
+      if (isCorrect) score++;
+      answersPerQuestion[currentIndex] = isCorrect;
+
+      [...answersElement.children].forEach((button, index) => {
+        button.disabled = true;
+        if (index === item.correct) button.classList.add("correct");
+        if (index === selectedIndex && !isCorrect) button.classList.add("wrong");
+      });
+
+      feedbackElement.className = "feedback show";
+      feedbackElement.innerHTML = "<strong>" + (isCorrect ? "Correct!" : "Niet helemaal.") + "</strong> " + item.explanation;
+      nextButton.disabled = false;
+      updateDots();
+      updateProgress();
+    }
+
+    function showResult() {
+      clearInterval(timerId);
+      document.getElementById("questionView").style.display = "none";
+      const result = document.getElementById("result");
+      result.classList.add("show");
+      const percentage = Math.round((score / questions.length) * 100);
+      document.getElementById("scoreText").textContent = score + "/" + questions.length;
+      document.getElementById("scoreRing").style.setProperty("--score-angle", percentage * 3.6 + "deg");
+
+      let gradeCode = "O";
+      let gradeName = "Onvoldoende";
+      if (percentage >= 85) {
+        gradeCode = "G";
+        gradeName = "Goed";
+      } else if (percentage >= 75) {
+        gradeCode = "RV";
+        gradeName = "Ruim voldoende";
+      } else if (percentage >= 65) {
+        gradeCode = "V";
+        gradeName = "Voldoende";
+      } else if (percentage >= 55) {
+        gradeCode = "M";
+        gradeName = "Matig";
+      }
+      const gradeSummary = document.getElementById("gradeSummary");
+      gradeSummary.className = "grade-summary grade-" + gradeCode.toLowerCase();
+      document.getElementById("gradeLetter").textContent = gradeCode;
+      document.getElementById("gradeName").textContent = gradeName;
+
+      let title = "Blijf oefenen!";
+      if (percentage >= 80) title = "Uitstekend!";
+      else if (percentage >= 60) title = "Goed gedaan!";
+      else if (percentage >= 40) title = "Leuk geprobeerd!";
+      document.getElementById("resultTitle").textContent = title;
+      document.getElementById("resultText").textContent =
+        "Je haalde " + percentage + "% (" + score + " van de " + questions.length + " vragen).";
+    }
+
+    function nextQuestion() {
+      if (!answered) return;
+      if (currentIndex < questions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function shuffleArray(items) {
+      for (let index = items.length - 1; index > 0; index--) {
+        const randomIndex = Math.floor(Math.random() * (index + 1));
+        [items[index], items[randomIndex]] = [items[randomIndex], items[index]];
+      }
+      return items;
+    }
+
+    function resetQuiz() {
+      currentIndex = 0;
+      score = 0;
+      remainingSeconds = 600;
+      questions = shuffleArray(questionBanks[levelSelect.value].map(question => {
+        const answers = shuffleArray(question.answers.map((answer, index) => ({
+          answer: answer,
+          isCorrect: index === question.correct
+        })));
+        return {
+          ...question,
+          answers: answers.map(option => option.answer),
+          correct: answers.findIndex(option => option.isCorrect)
+        };
+      }));
+      answersPerQuestion = new Array(questions.length).fill(null);
+      document.getElementById("questionView").style.display = "block";
+      document.getElementById("result").classList.remove("show");
+      document.getElementById("scoreText").textContent = "0/" + questions.length;
+      homeButton.hidden = false;
+      timerContainer.hidden = false;
+      createDots();
+      updateProgress();
+      renderQuestion();
+      startTimer();
+    }
+
+    function startQuiz() {
+      homeView.hidden = true;
+      quizLayout.hidden = false;
+      resetQuiz();
+    }
+
+    function showHome() {
+      clearInterval(timerId);
+      homeView.hidden = false;
+      quizLayout.hidden = true;
+      homeButton.hidden = true;
+      timerContainer.hidden = true;
+    }
+
+    function startTimer() {
+      clearInterval(timerId);
+      const timerElement = document.getElementById("timer");
+      timerElement.textContent = "10:00";
+      timerId = setInterval(() => {
+        remainingSeconds--;
+        const minutes = Math.floor(remainingSeconds / 60);
+        const seconds = remainingSeconds % 60;
+        timerElement.textContent = minutes + ":" + String(seconds).padStart(2, "0");
+        if (remainingSeconds <= 0) {
+          clearInterval(timerId);
+          showResult();
+        }
+      }, 1000);
+    }
+
+    nextButton.addEventListener("click", nextQuestion);
+    document.getElementById("startButton").addEventListener("click", startQuiz);
+    homeButton.addEventListener("click", showHome);
+    levelSelect.addEventListener("change", () => {
+      if (!quizLayout.hidden) resetQuiz();
+    });
+    document.getElementById("retryButton").addEventListener("click", resetQuiz);
+    showHome();
+  </script>
+</body>
 </html>
