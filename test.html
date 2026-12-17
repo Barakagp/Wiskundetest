@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#005959">
+    <title>Brugklas rekentoets</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="supabase-config.js" defer></script>
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <header class="site-header">
+        <p class="eyebrow">Wiskunde · brugklas</p>
+        <h1>De grote rekentoets</h1>
+        <p>Laat zien wat je kunt en verdien misschien een bonusspel!</p>
+      </header>
+
+      <section class="panel intro" aria-labelledby="intro-title">
+        <h2 id="intro-title">Kies je toets</h2>
+        <p>Je krijgt 10 vragen en hebt 15 minuten. Elke vraag is 1 punt waard. Je mag kladpapier gebruiken.</p>
+        <p class="pass-info">Haal je minstens 6 van de 10 punten? Dan mag je daarna 5 minuten Sterrenvanger spelen.</p>
+        <div class="test-options">
+          <button class="button" data-test-type="havo_vwo" type="button">Start Havo/VWO-toets</button>
+          <button class="button" data-test-type="mavo_havo" type="button">Start Mavo/Havo-toets</button>
+          <div class="online-quiz-option">
+            <strong>Online quiz</strong>
+            <span>Wordt later toegevoegd.</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="test-panel" class="panel hidden" aria-labelledby="test-title">
+        <div class="test-heading">
+          <div>
+            <p id="test-eyebrow" class="eyebrow">Brugklas · 10 vragen</p>
+            <h2 id="test-title">Rekentoets</h2>
+          </div>
+          <div class="stats" aria-label="Toetsstatus">
+            <p>Tijd over <strong id="test-timer" role="timer" aria-live="off">15:00</strong></p>
+            <p>Ingevuld <strong id="live-score" aria-live="polite">0 / 10</strong></p>
+          </div>
+        </div>
+        <form id="quiz-form">
+          <div id="questions"></div>
+          <button id="submit-button" class="button" type="submit">Lever mijn toets in</button>
+        </form>
+      </section>
+
+      <section id="result-panel" class="panel hidden" aria-labelledby="result-title" aria-live="polite">
+        <p class="eyebrow">Toets afgerond</p>
+        <h2 id="result-title">Jouw resultaat</h2>
+        <p id="result-score" class="result-score"></p>
+        <p id="result-message"></p>
+        <p id="highscore" class="highscore"></p>
+        <form id="score-submit-form" class="score-submit-form hidden">
+          <label for="score-nickname">Bewaar je score op het gedeelde scorebord</label>
+          <div class="score-submit-controls">
+            <input id="score-nickname" name="nickname" type="text" minlength="2" maxlength="20" autocomplete="nickname" required>
+            <button id="score-submit-button" class="button" type="submit">Verstuur score</button>
+          </div>
+          <p>Gebruik een bijnaam, geen echte naam. Je bijnaam en score zijn zichtbaar voor bezoekers.</p>
+        </form>
+        <p id="score-submit-status" class="scoreboard-status" aria-live="polite"></p>
+        <button id="game-start-button" class="button hidden" type="button">Speel Sterrenvanger (5 min)</button>
+        <button id="retry-button" class="button button-secondary" type="button">Maak de toets opnieuw</button>
+      </section>
+
+      <section id="game-panel" class="panel hidden" aria-labelledby="game-title">
+        <p class="eyebrow">Bonusspel · 5 minuten</p>
+        <h2 id="game-title">Sterrenvanger</h2>
+        <p>Vang de gouden sterren en ontwijk de bommen! Beweeg met ← → of A en D. Op een touchscreen kun je je vinger over het speelveld bewegen.</p>
+        <div class="game-stats">
+          <p>Tijd over <strong id="game-timer" role="timer" aria-live="off">5:00</strong></p>
+          <p>Score <strong id="game-score" aria-live="polite">0</strong></p>
+          <p>Levens <strong id="game-lives">❤️❤️❤️</strong></p>
+          <p>Highscore <strong id="game-highscore">0</strong></p>
+        </div>
+        <canvas id="game-canvas" width="760" height="360" tabindex="0" aria-label="Speel Sterrenvanger. Beweeg het mandje om sterren te vangen en bommen te ontwijken."></canvas>
+        <p id="game-feedback" class="feedback" aria-live="polite">Druk op start en vang zoveel mogelijk sterren!</p>
+        <button id="game-start-round-button" class="button" type="button">Start het spel</button>
+        <button id="game-again-button" class="button button-secondary hidden" type="button">Opnieuw spelen</button>
+      </section>
+
+      <section id="scoreboard-panel" class="panel scoreboard-panel" aria-labelledby="scoreboard-title">
+        <div class="scoreboard-heading">
+          <div>
+            <p class="eyebrow">Gedeeld scorebord</p>
+            <h2 id="scoreboard-title">Top 10 toetsscores</h2>
+          </div>
+          <button id="refresh-scoreboard" class="button button-secondary" type="button">Ververs</button>
+        </div>
+        <p>Alleen bijnamen en scores worden opgeslagen. Gebruik geen echte namen of privégegevens.</p>
+        <p id="scoreboard-status" class="scoreboard-status" aria-live="polite">Scorebord laden...</p>
+        <div class="scoreboard-columns">
+          <div>
+            <h3>Havo/VWO</h3>
+            <ol id="scoreboard-havo-vwo" class="scoreboard-list"></ol>
+          </div>
+          <div>
+            <h3>Mavo/Havo</h3>
+            <ol id="scoreboard-mavo-havo" class="scoreboard-list"></ol>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <p>© 2026 Julius en Skyler.</p>
+      </footer>
+    </main>
+  </body>
+</html>
