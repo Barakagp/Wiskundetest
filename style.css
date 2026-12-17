@@ -1,0 +1,360 @@
+:root {
+  color-scheme: light;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #173c3b;
+  background: #e8f7ed;
+  font-synthesis: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+main {
+  width: min(900px, calc(100% - 32px));
+  margin: 32px auto;
+}
+
+.site-header {
+  padding: 28px 32px;
+  border-radius: 16px 16px 0 0;
+  background: #005959;
+  color: #fff;
+}
+
+.site-header h1,
+.site-header p {
+  margin: 8px 0;
+}
+
+.site-header h1 {
+  font-size: clamp(2rem, 6vw, 3rem);
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: #287c70;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.site-header .eyebrow {
+  color: #b5eec6;
+}
+
+.panel {
+  padding: 28px 32px;
+  border-top: 1px solid #d5e8df;
+  background: #fff;
+}
+
+.panel h2 {
+  margin: 0 0 16px;
+  color: #005959;
+}
+
+.intro {
+  border-radius: 0 0 16px 16px;
+}
+
+.pass-info {
+  padding: 12px 16px;
+  border-left: 4px solid #e8a12c;
+  border-radius: 4px;
+  background: #fff8e9;
+}
+
+.test-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.test-options .button {
+  margin: 0;
+}
+
+.online-quiz-option {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 14px;
+  border: 1px dashed #9ab9ac;
+  border-radius: 8px;
+  color: #526b62;
+}
+
+.online-quiz-option span {
+  font-size: 0.9rem;
+}
+
+.button {
+  min-height: 46px;
+  margin-top: 12px;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 8px;
+  background: #00756c;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+.button:hover {
+  background: #005959;
+}
+
+.button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #e8a12c;
+  outline-offset: 3px;
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.button-secondary {
+  margin-left: 8px;
+  background: #e7f2ef;
+  color: #005959;
+}
+
+.button-secondary:hover {
+  background: #d3e8e1;
+}
+
+.hidden {
+  display: none;
+}
+
+.test-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.test-heading h2 {
+  margin-bottom: 0;
+}
+
+.stats,
+.game-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.stats p,
+.game-stats p {
+  margin: 0;
+}
+
+.stats strong,
+.game-stats strong {
+  display: block;
+  margin-top: 4px;
+  color: #005959;
+  font-size: 1.4rem;
+}
+
+.question {
+  margin: 24px 0;
+  padding: 18px;
+  border: 1px solid #d5e8df;
+  border-radius: 10px;
+}
+
+.question legend {
+  padding: 0 6px;
+  font-weight: 700;
+}
+
+.answer-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 16px 0 0;
+  cursor: pointer;
+}
+
+.answer-option input {
+  accent-color: #00756c;
+}
+
+.result-score {
+  margin: 8px 0;
+  color: #005959;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.highscore {
+  font-weight: 700;
+}
+
+.score-submit-form {
+  margin: 20px 0;
+  padding: 18px;
+  border-radius: 10px;
+  background: #f0f8f4;
+}
+
+.score-submit-form > label {
+  display: block;
+  font-weight: 700;
+}
+
+.score-submit-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.score-submit-controls input {
+  min-height: 46px;
+  width: min(100%, 280px);
+  padding: 8px 12px;
+  border: 2px solid #b6d2c7;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.score-submit-controls .button {
+  margin: 0;
+}
+
+.score-submit-form > p {
+  margin: 8px 0 0;
+  font-size: 0.9rem;
+}
+
+.scoreboard-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.scoreboard-heading h2 {
+  margin-bottom: 0;
+}
+
+.scoreboard-heading .button {
+  margin: 0;
+}
+
+.scoreboard-status {
+  min-height: 1.5em;
+}
+
+.scoreboard-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 32px;
+}
+
+.scoreboard-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.scoreboard-columns h3 {
+  margin: 0 0 12px;
+  color: #005959;
+}
+
+.scoreboard-list li {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f0f8f4;
+}
+
+.scoreboard-entry {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.scoreboard-entry strong {
+  color: #005959;
+}
+
+.game-stats {
+  margin: 22px 0;
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 20px;
+  border: 3px solid #173c3b;
+  border-radius: 12px;
+  background: #0b2142;
+  touch-action: none;
+}
+
+#game-canvas:focus-visible {
+  outline: 3px solid #e8a12c;
+  outline-offset: 3px;
+}
+
+.feedback {
+  min-height: 1.5em;
+  font-weight: 700;
+}
+
+footer {
+  padding: 12px;
+  border-radius: 0 0 16px 16px;
+  background: #173c3b;
+  color: #fff;
+}
+
+footer p {
+  margin: 0;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  main {
+    width: min(100% - 20px, 900px);
+    margin: 10px auto;
+  }
+
+  .site-header,
+  .panel {
+    padding: 22px 18px;
+  }
+
+  .test-heading {
+    flex-direction: column;
+  }
+
+  .scoreboard-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .stats {
+    gap: 8px 24px;
+  }
+
+  .button-secondary {
+    margin-left: 0;
+  }
+}
